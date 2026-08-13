@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>衡 HENG · 链上量化模拟盘</title>
+  <meta name="description" content="衡：链上量化模拟盘。模拟盘 · 不上链成交 · 不持有私钥。价格来自 Binance 公开 K 线。">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/heng.css">
+</head>
+<body>
+  <div class="app">
+    <header class="mast">
+      <div class="brand">
+        <img class="brand-mark" src="./favicon.svg" alt="">
+        <h1>衡</h1>
+        <div class="meta">
+          <div class="en">HENG</div>
+          <div class="tag">链上量化模拟盘</div>
+        </div>
+      </div>
+      <div class="warn-strip">模拟盘 · <b>不上链成交</b> · <b>不持有私钥</b></div>
+      <div class="mast-right">
+        <nav class="nav" aria-label="页面">
+          <a href="#/" data-r="/">盘面</a>
+          <a href="#/book" data-r="/book">策略</a>
+          <a href="#/fills" data-r="/fills">成交</a>
+          <a href="#/about" data-r="/about">关于</a>
+        </nav>
+        <div class="eq-chip" id="eqChip">权益 —</div>
+      </div>
+    </header>
+    <div class="banner" id="banner"></div>
+
+    <main>
+      <section class="page" id="page-desk">
+        <div class="desk">
+          <aside class="sym-rail">
+            <div class="rail-h">UNIVERSE · 1H</div>
+            <div id="symList"></div>
+          </aside>
+          <div class="chart-col">
+            <div class="chart-h">
+              <div class="pair" id="chartPair">—</div>
+              <div class="legend" id="chartLegend"></div>
+            </div>
+            <div class="chart-box" id="chart"></div>
+          </div>
+          <aside class="side">
+            <div class="panel">
+              <h3>LAST SIGNAL</h3>
+              <div class="sig-big" id="sigBig">—</div>
+              <dl class="kv" id="sigKv"></dl>
+            </div>
+            <div class="panel">
+              <h3>PAPER BOOK</h3>
+              <dl class="kv" id="bookKv"></dl>
+              <div class="spark-wrap" id="spark"></div>
+            </div>
+            <div class="panel">
+              <h3>STATS</h3>
+              <div class="stats" id="stats"></div>
+            </div>
+          </aside>
+          <div class="replay">
+            <button type="button" id="btnPlay">回放</button>
+            <input type="range" id="replayRange" min="0" max="499" value="499" aria-label="回放进度">
+            <div class="bar-idx" id="barIdx">—</div>
+            <div class="clock" id="clock">—</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-book">
+        <div class="book">
+          <aside class="book-rail">
+            <div class="sec">
+              <h2>MODE</h2>
+              <div class="seg" id="modeSeg">
+                <button type="button" data-mode="global">全局</button>
+                <button type="button" data-mode="per">分标的</button>
+              </div>
+              <p class="note">全局：所有已挂载标的共用一套策略。分标的：每币可挂不同策略。</p>
+            </div>
+            <div class="sec">
+              <h2>GLOBAL STRAT</h2>
+              <div class="seg" id="gStratSeg">
+                <button type="button" data-gs="ma">双均线</button>
+                <button type="button" data-gs="mom">动量</button>
+                <button type="button" data-gs="mr">均值回归</button>
+              </div>
+            </div>
+            <div class="sec">
+              <h2>SIZE %</h2>
+              <div class="seg" id="sizeSeg">
+                <button type="button" data-sz="25">25</button>
+                <button type="button" data-sz="50">50</button>
+                <button type="button" data-sz="100">100</button>
+              </div>
+              <p class="note">新开仓占用当时可用现金的比例。平仓总是全平。多标的按时间顺序抢现金。</p>
+            </div>
+            <button type="button" class="btn danger" id="btnReset">重置模拟</button>
+          </aside>
+          <div class="book-main">
+            <div class="sec">
+              <h2>ARM / DISARM</h2>
+              <div id="armTable"></div>
+            </div>
+            <div class="sec">
+              <h2>双均线 · MA CROSS</h2>
+              <p class="note">快线上穿慢线做多；快线低于慢线空仓。默认 12 / 26。信号在 1h 收盘计算，下一根开盘成交。</p>
+              <div class="field"><span>快线</span><input type="range" id="pMaFast" min="2" max="48" step="1"><input type="number" id="pMaFastN" min="2" max="96"></div>
+              <div class="field"><span>慢线</span><input type="range" id="pMaSlow" min="4" max="96" step="1"><input type="number" id="pMaSlowN" min="4" max="200"></div>
+            </div>
+            <div class="sec">
+              <h2>动量 · N-BAR RETURN</h2>
+              <p class="note">近 N 根 1h 收益高于阈值则做多，否则空仓。默认 N=24（约 24h），阈值 2%。</p>
+              <div class="field"><span>N 根</span><input type="range" id="pMomN" min="2" max="120" step="1"><input type="number" id="pMomNN" min="2" max="200"></div>
+              <div class="field"><span>阈值 %</span><input type="range" id="pMomTh" min="0" max="20" step="0.1"><input type="number" id="pMomThN" min="0" max="50" step="0.1"></div>
+            </div>
+            <div class="sec">
+              <h2>均值回归 · Z-SCORE</h2>
+              <p class="note">相对 SMA(N) 的 z 分数：z &lt; −1.2 做多；z &gt; 1.2 合成空（非链上借贷）；中间持有。默认 N=48。</p>
+              <div class="field"><span>SMA N</span><input type="range" id="pMrN" min="8" max="120" step="1"><input type="number" id="pMrNN" min="8" max="200"></div>
+              <div class="field"><span>做多 z</span><input type="range" id="pMrZL" min="-3" max="0" step="0.1"><input type="number" id="pMrZLN" min="-5" max="0" step="0.1"></div>
+              <div class="field"><span>做空 z</span><input type="range" id="pMrZS" min="0" max="3" step="0.1"><input type="number" id="pMrZSN" min="0" max="5" step="0.1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-fills">
+        <div class="tape-page">
+          <div class="tape-head">
+            <div class="rail-h">TIME &amp; SALES · PAPER</div>
+            <div class="bar-idx" id="fillCount">0 笔</div>
+          </div>
+          <div class="tape-scroll" id="fillTape"></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-about">
+        <article class="about">
+          <h2>衡</h2>
+          <p>HENG · 链上量化模拟盘。研究用纸面撮合，不是交易所，不是钱包，不是跟单机器人。</p>
+          <div class="box">模拟盘 · 不上链成交 · 不持有私钥。本站没有任何钱包连接、助记词、私钥输入或链上发单。</div>
+          <h3>价格从哪来</h3>
+          <p>K 线来自 Binance 公开接口的 1 小时 klines（CEX 代理价格，<strong>不是</strong>直接扫链）。构建时写入 <code>docs/data/*.json</code>；浏览器会再请求同一接口，若 CORS / 地域限制失败，则继续用构建缓存，并提示「行情为构建缓存，未能实时刷新」。</p>
+          <p>可选：若浏览器允许，会读 Jupiter lite 的 SOL 现货标记价，只作对照，不参与成交。</p>
+          <h3>怎么成交</h3>
+          <ul>
+            <li>策略只看 1h 收盘价。</li>
+            <li>信号变化后，在下一根 K 线开盘价模拟成交，费率 5 bps。</li>
+            <li>起始现金 10,000 USDT。做多按当时现金 × 仓位% 全开；空仓为 0。</li>
+            <li>均值回归允许「合成空」：用美元记账的纸面空头，不是链上借贷。</li>
+            <li>回放只是把时间指针往前走，方便看信号，没有真实等待。</li>
+          </ul>
+          <h3>本站不做</h3>
+          <p>真要实盘，需要你自己的钱包与后端执行。衡不做实盘、不接钱包、不批转、不跟单、不写 MEV。</p>
+          <p>源码：<a href="https://github.com/Groux0705/heng">github.com/Groux0705/heng</a></p>
+          <p>纸面状态键：<code>localStorage['heng.v1']</code>，只在本机。</p>
+        </article>
+      </section>
+    </main>
+  </div>
+  <script src="./js/engine.js"></script>
+  <script src="./js/chart.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="衡">
+  <rect width="32" height="32" fill="#090b0a"/>
+  <g fill="none" stroke="#b6f5c2" stroke-width="1.25" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M16 5v17"/>
+    <path d="M7 27h18"/>
+    <path d="M16 27v-5"/>
+    <path d="M16 7H8"/>
+    <path d="M16 7h8"/>
+    <path d="M8 7v8"/>
+    <path d="M24 7v8"/>
+    <ellipse cx="8" cy="17" rx="4.2" ry="2.2"/>
+    <ellipse cx="24" cy="17" rx="4.2" ry="2.2"/>
+  </g>
+</svg>
